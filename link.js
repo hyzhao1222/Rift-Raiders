@@ -70,6 +70,11 @@ const RiftLink=(()=>{
      if(!manual)later(()=>{if(pc===p&&p.connectionState==='disconnected')lost()},6500);
     }
    };
+   p.addEventListener?.('icegatheringstatechange',()=>{
+    if(p===pc&&p.iceGatheringState==='complete'&&!connected&&!/^a=candidate:/m.test(p.localDescription?.sdp||'')){
+     status('浏览器未找到 WebRTC 可用的网络地址，请检查网络或浏览器限制。');
+    }
+   });
    if(!manual){
     p.onicecandidate=e=>{if(pc===p&&e.candidate)post('CANDIDATE',{candidate:e.candidate})};
     pairTimer=later(()=>{if(p===pc&&!connected)lost()},16000);
@@ -86,6 +91,9 @@ const RiftLink=(()=>{
     p.addEventListener('icegatheringstatechange',()=>{if(p.iceGatheringState==='complete'){clearTimeout(t);resolve()}});
    });
    if(pc!==p||stopped||connected)return;
+   if(!/^a=candidate:/m.test(p.localDescription?.sdp||'')){
+    status('此浏览器未找到可用的直连地址，手动交换也无法建立连接。请退出并尝试普通房间码。');return;
+   }
    onCode(prefix+pack(p.localDescription));
   }
   async function offer(){
@@ -177,6 +185,7 @@ const RiftLink=(()=>{
   return {start,async answer(text){
    if(!pc||!manual||!host||answered)throw Error('state');
    await remote(pc,unpack(text,'answer'));answered=true;
+   deadline=later(()=>{if(!connected)status('直连未成功，请退出后用普通房间码尝试自动中继。')},15000);
   },send(m,urgent=false){
    const c=urgent?control:frames;
    if(c?.readyState!=='open'||c.bufferedAmount>32768)return false;
