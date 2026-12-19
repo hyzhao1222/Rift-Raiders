@@ -57,7 +57,7 @@ const net=(()=>{
  function connect(host,manual,code=''){
   if(manual&&!window.RTCPeerConnection){$('#netError').textContent='当前浏览器不支持 WebRTC，请使用新版 Chrome、Edge 或 Firefox。';return}
   soundtrack.start();
-  const r=s={seat:host?0:1,code:host?RiftLink.makeCode():code,manual,level:lv,mode:choice,n:0,last:0,seen:now(),paired:false,running:false,held:0,taps:Array(7).fill(0),read:Array(7).fill(0),lastSend:-999,epoch:0,frame:0,history:[],edges:0,processed:0,revision:0,confirmed:0,statsAt:-999,lastPing:-999,
+  const r=s={seat:host?0:1,code:host?RiftLink.makeCode():code,manual,level:lv,mode:choice,n:0,last:0,seen:now(),paired:false,running:false,held:0,taps:Array(7).fill(0),read:Array(7).fill(0),lastSend:-999,epoch:0,frame:0,history:[],edges:0,processed:0,revision:0,confirmed:0,pings:new Set(),lastPing:-999,
     status:manual?'正在生成连接信息…':'正在联系配对服务…'};
   history.replaceState(null,'',location.pathname+location.search);
   reset(r.level,r.mode);room();
@@ -268,7 +268,8 @@ const net=(()=>{
  function animate(){
   if(!s?.positions)return;
   const h={frame:++s.frame,revision:s.revision,held:s.held,edges:s.edges};s.edges=0;
-  s.history.push(h);if(s.history.length>14)s.history.shift();
+  const historyLimit=clamp(Math.ceil((s.rtt||160)*.06)+6,14,72);
+  s.history.push(h);if(s.history.length>historyLimit)s.history.splice(0,s.history.length-historyLimit);
   s.age++;
   const a=clamp(1.8/s.span,.26,.8);
   const [cx,dy,z]=s.camera;
@@ -276,7 +277,7 @@ const net=(()=>{
   const p=P[0],q=P[1],target=s.positions[0],lead=Math.min(s.age,4);
   p.x+=(target[0]+target[3]*lead-p.x)*a;
   p.y+=(target[1]+(target[4]?0:target[12]*lead)-p.y)*a;
-  if(s.predicted&&!q.dead&&s.age<=14){
+  if(s.predicted&&!q.dead&&s.age<=Math.min(24,historyLimit)){
    const f=s.predicted,ox=f.x,oy=f.y;
    predict(h);
    q.x+=f.x-ox+(ox-q.x)*.27;q.y+=f.y-oy+(oy-q.y)*.27;
@@ -309,7 +310,7 @@ const net=(()=>{
   if(m.kind==='ping'){if(Number.isFinite(m.at))r.link.send({kind:'pong',at:m.at});return}
   if(m.kind==='pong'){
    const v=t-m.at;
-   if(m.at!==r.lastPing||!Number.isFinite(v)||v<0||v>12000)return;
+   if(!r.pings.delete(m.at)||!Number.isFinite(v)||v<0||v>12000)return;
    r.rtt=r.rtt==null?v:r.rtt*.65+v*.35;
    $('#netStats').textContent=(r.link.relayed?'中继':'WebRTC')+' · '+Math.round(r.rtt)+' ms';
    $('#netStats').dataset.slow=String(r.rtt>120);return;
@@ -333,7 +334,7 @@ const net=(()=>{
   if(r.stalled&&t-r.seen>120000){leave('两分钟内未恢复连接，请重新建房。',false);return}
   if(!r.link.connected)return;
   if(!r.paired){if(t-r.lastSend>800){hello(r);r.lastSend=t}return}
-  if(t-r.lastPing>950){r.lastPing=t;r.link.send({kind:'ping',at:t})}
+  if(t-r.lastPing>950){r.lastPing=t;r.pings.add(t);if(r.pings.size>6)r.pings.delete(r.pings.values().next().value);r.link.send({kind:'ping',at:t})}
   const period=!r.running?650:r.link.relayed?(phase==='menu'?360:guest()&&!r.held?260:95):guest()?(r.held?45:95):phase==='menu'?100:28;
   if(!urgent&&t-r.lastSend<period)return;
   const data=guest()?[r.held,r.taps,r.frame,r.revision]:snapshot();
