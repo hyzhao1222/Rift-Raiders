@@ -71,6 +71,17 @@ const GameTransport=(()=>{
    }).catch(()=>{});
    return true;
   }
+  // The guest measures a round trip through both players on every reachable
+  // broker. Only the selected broker carries gameplay.
+  const scores=new Map();
+  let selected=null,decideAt=0;
+  function choose(){
+   if(active||closed||opt.host)return;
+   const candidates=[...scores].filter(([p])=>p.ready).sort((a,b)=>a[1]-b[1]);
+   selected=candidates[0]?.[0]||null;
+   if(selected)send({kind:'seek'},selected);
+   else decideAt=0;
+  }
   async function receive(path,b){
    if(closed||b.length<30||b.length>24576||active&&path!==active)return;
    try{
@@ -79,10 +90,23 @@ const GameTransport=(()=>{
     if(closed||active&&path!==active||from!==1-role||!/^([a-f0-9]{20})$/.test(sender)||peer&&peer!==sender||
       target&&target!==me||!Number.isSafeInteger(n)||n<=last||!m||typeof m!=='object')return;
     if(!active){
+     if(m.kind==='probe'&&opt.host&&Number.isFinite(m.at)){
+      send({kind:'echo',at:m.at,for:sender},path);return;
+     }
+     if(m.kind==='echo'&&!opt.host&&m.for===me&&Number.isFinite(m.at)){
+      const elapsed=performance.now()-m.at;
+      if(elapsed<0||elapsed>10000||selected)return;
+      scores.set(path,Math.min(scores.get(path)??Infinity,elapsed));
+      if(!decideAt){
+       opt.status('已找到房主，正在比较中继延迟…');
+       decideAt=setTimeout(choose,1600);
+      }
+      return;
+     }
      if(m.kind!=='seek'&&m.kind!=='found')return;
      if(!opt.host&&!(target===me&&m.kind==='found'))return;
      if(opt.host&&m.kind!=='seek')return;
-     peer=sender;active=path;
+     peer=sender;active=path;clearTimeout(decideAt);scores.clear();selected=null;decideAt=0;
      for(const [url,p] of paths)if(p!==active){p.close();paths.delete(url)}
      if(opt.host)send({kind:'found'});
      established();
@@ -106,16 +130,20 @@ const GameTransport=(()=>{
     const old=active;drop(old);old.close();paths.clear();
    }
    tries++;
-   for(const endpoint of urls.slice(0,Math.min(3,tries))){
+   for(const endpoint of urls){
     if(!paths.has(endpoint)&&(backoff.get(endpoint)||0)<performance.now()){
      const p=broker(endpoint,topic,role,b=>receive(p,b),()=>{
       if(paths.get(endpoint)!==p)return;
-      paths.delete(endpoint);backoff.set(endpoint,performance.now()+16000);drop(p);
+      paths.delete(endpoint);scores.delete(p);if(selected===p){selected=null;decideAt=0}
+      backoff.set(endpoint,performance.now()+16000);drop(p);
      });
      paths.set(endpoint,p);
     }
     const p=paths.get(endpoint);
-    if(p?.ready&&!opt.host)send({kind:'seek'},p);
+    if(p?.ready&&!opt.host){
+     if(!selected)send({kind:'probe',at:performance.now()},p);
+     else if(p===selected)send({kind:'seek'},p);
+    }
     if(p?.ready&&opt.host&&tries%14===0)send({kind:'waiting'},p);
    }
    if(tries===5&&!opt.host)opt.status('正在尝试备用通道，请确认房主仍在房间中。');
@@ -129,7 +157,7 @@ const GameTransport=(()=>{
    },
    send,
    close(notify){
-    clearInterval(timer);
+    clearInterval(timer);clearTimeout(decideAt);
     if(notify&&active)send({kind:'exit'});
     const done=()=>{closed=true;for(const p of paths.values())p.close();paths.clear();active=null};
     if(notify&&active)setTimeout(done,200);else done();
