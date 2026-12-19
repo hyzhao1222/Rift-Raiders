@@ -26,7 +26,7 @@ const until=async fn=>{for(let i=0;i<250;i++){if(fn())return;await new Promise(r
  const inbox=[[],[]],pair=[0,1].map(i=>open({host:i===0,code:'C23JX23F',onOpen(){},onDrop(){},onExit(){inbox[i].push('exit')},onData:m=>inbox[i].push(m),status(){}}));
  try{
   pair.forEach(p=>p.start());await until(()=>pair.every(p=>p.connected&&p.relayed));
-  pair[0].send({kind:'frame',data:'RIFT-DATA'.repeat(200)});pair[1].send({kind:'frame',data:[13]});
+  assert(pair[0].send({kind:'frame',data:'RIFT-DATA'.repeat(200)},false));assert(pair[1].send({kind:'frame',data:[13]},true));
   await until(()=>inbox.every(a=>a.length));assert.equal(inbox[1][0].data.length,1800);assert.equal(inbox[0][0].data[0],13);
   for(const p of [...sockets])p.close();
   await until(()=>pair.every(p=>p.connected));pair[1].close(true);

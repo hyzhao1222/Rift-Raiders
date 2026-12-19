@@ -90,7 +90,7 @@ const net=(()=>{
    $('.roomCode').textContent=r.code;
    $('#fallback').onclick=()=>{leave();lobby('','请粘贴房主的完整手动邀请链接。');if(host)connect(true,true)};
   }
-  const text=r.manual&&!host?r.ticket:location.origin+location.pathname+(r.manual?'#rtc='+r.ticket:'#join='+r.code);
+  const text=r.manual&&!host?r.ticket:location.origin+location.pathname+location.search+(r.manual?'#rtc='+r.ticket:'#join='+r.code);
   if($('#shareText')){$('#shareText').value=text;$('#shareText').onclick=e=>e.target.select()}
   if($('#copyRoom'))$('#copyRoom').onclick=async()=>{
    try{await navigator.clipboard.writeText(text);if(r===s&&$('#copyNote'))$('#copyNote').textContent=host?'邀请链接已复制':'回执已复制'}
