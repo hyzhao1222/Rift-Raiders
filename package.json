@@ -1,0 +1,19 @@
+{
+  "name": "rift-raiders",
+  "private": true,
+  "type": "module",
+  "version": "10.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test.mjs && node recovery.mjs && node faults.cjs && node clients.cjs && node latency.mjs",
+    "verify:room": "node verify-room.mjs",
+    "verify:live": "node latency.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

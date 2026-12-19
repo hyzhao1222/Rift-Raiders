@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>裂隙遗迹 · Rift Raiders</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f1f;color:#f2f4ff;font-family:"Microsoft YaHei",system-ui,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden;user-select:none}button{font:inherit;font-weight:700;color:inherit;cursor:pointer;background:none;border:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;touch-action:manipulation}button:hover,button:focus-visible{color:#ffdd86;outline-color:#ffe093}canvas{display:block;image-rendering:pixelated}#app{width:min(100%,calc((100dvh - 124px)*2));font-size:15px;background:#0e1327}#app:fullscreen{width:100%;display:grid;align-content:center;justify-items:center;background:#080c1c}header,footer{padding:0 clamp(13px,2.2vw,42px);display:flex;align-items:center;gap:clamp(10px,1.7vw,32px);width:100%}header{height:70px;border-bottom:2px solid #333957}.brand{display:flex;align-items:center;gap:11px;font-size:23px;letter-spacing:2px;font-weight:1000;white-space:nowrap}.brand small{font:bold 13px monospace;letter-spacing:2px;color:#8e9abe;margin:4px 0 0 2px}i{flex:1}nav{display:flex;gap:10px}nav button{width:39px;height:38px;background:#1c2441;border:1px solid #3b4666;border-radius:7px;box-shadow:0 2px #070a17}nav button:hover,.alt:hover{background:#303c60}.line{height:22px;width:1px;background:#3a425d}#frame{position:relative;isolation:isolate;width:100%;aspect-ratio:2;overflow:hidden;touch-action:none;background:#15192c}#game{width:100%;height:100%}footer{height:54px;color:#aab3d0;gap:20px;font-size:14px;border-top:2px solid #323854}#hints,footer span{display:flex;align-items:center;gap:6px;white-space:nowrap}#hints{gap:18px}kbd{display:inline-grid;place-items:center;padding:0 6px;min-width:25px;height:25px;border-radius:4px;border:1px solid #465170;border-bottom:3px solid #3b455f;font:bold 14px monospace;background:#202843;color:#edeffe}#record{color:#ffce64;font-weight:700;font-variant-numeric:tabular-nums}#shade{position:absolute;inset:0;background:#060c21ad;display:grid;place-items:center;z-index:3;overflow:auto;padding:12px}.panel{position:relative;width:min(620px,96%);background:#141c36;border:2px solid #506189;box-shadow:0 6px #07091b;padding:clamp(15px,2.3vw,32px);border-radius:12px;text-align:center;margin:auto}.panel h2{font-size:24px;margin:0 0 16px}.panel p{color:#c2cce9;line-height:1.7;margin:10px 0 16px}.choices{display:grid;gap:9px}.choice,.alt,.go,.arm{background:#242f51;border:1px solid #435275;border-radius:6px;padding:12px 18px}.choice{justify-content:flex-start;gap:16px}.choice:hover,.choice.sel{background:#2a425d;border-color:#6eedd2}.choice b{font:900 20px monospace;color:#ffcc68}.choice small{margin-left:auto;color:#cad4f4;font-size:14px}.go{background:#ffd071;color:#242035;border-color:#ffe499;box-shadow:0 3px #b5653f}.go:hover{background:#ffe4a0;color:#11152a}.opts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.close{position:absolute;right:15px;top:10px;font:24px monospace;color:#b9c4e0;width:32px;height:32px}.arsenal{display:grid;grid-template-columns:1fr 1fr;gap:9px}.arm{display:flex;align-items:center;gap:12px;text-align:left;padding:10px}.arm small{display:block;font-size:13px;margin-top:4px;color:#afbad8}.arm canvas{width:66px}.arm.sel{border-color:#52ddb7}#pad{display:none;position:absolute;bottom:5%;left:2%;right:2%;justify-content:space-between;pointer-events:none}#pad div{display:flex;gap:8px}#pad button{pointer-events:auto;background:#101736aa;border:2px solid #ffffff8c;border-radius:50%;width:clamp(36px,6vw,70px);aspect-ratio:1;font-size:20px;touch-action:none}#pad button.active{background:#5989bbc9}#pad button:last-child[data-k=space]{background:#c94449b0}#turn{display:none}#app:fullscreen #frame,#app:fullscreen header,#app:fullscreen footer{max-width:calc((100dvh - 124px)*2)}[hidden]{display:none!important}
+@media(max-width:1040px){.brand small{display:none}footer{font-size:12px;gap:10px}#hints{gap:10px}.brand{font-size:19px}header{font-size:14px}.line{display:none}#record{font-size:12px}kbd{font-size:12px;min-width:18px;height:22px;padding:0 4px}}
+@media(pointer:coarse){#pad{display:flex}#hints{display:none}footer{justify-content:space-between}#turn{display:block}}
+@media(max-height:600px),(max-width:780px){header{height:46px;padding:0 9px;gap:11px}footer{height:34px;padding:0 10px}#app{width:min(100%,calc((100dvh - 80px)*2))}#app:fullscreen #frame,#app:fullscreen header,#app:fullscreen footer{max-width:calc((100dvh - 80px)*2)}.brand{font-size:16px;gap:5px;letter-spacing:0}nav{gap:5px}nav button{width:30px;height:30px}button{font-size:13px;gap:5px}#record{display:none}#hints{gap:8px}#hints span{gap:3px}.panel h2{font-size:18px;margin:0 0 9px}.panel{padding:14px}.choice,.alt,.go{padding:6px 10px}.choices{gap:5px}.arm{padding:6px}.panel p{font-size:13px;margin:5px 0 10px}.arm small{font-size:12px}.arm canvas{width:44px}}
+@media(max-width:570px){.brand{font-size:0}header button canvas{display:none}header nav canvas,.brand canvas{display:block}#hints,#record{display:none}#turn{display:block}.arsenal{grid-template-columns:1fr}.choice small{font-size:11px}#shade{padding:4px}.panel{width:98%}.close{top:3px}.panel h2{font-size:16px}}
+#shade[data-view=tree] .panel{width:min(870px,98%);padding:20px 26px;background:linear-gradient(145deg,#1b2443,#0f142d);border-color:#46567a}
+#shade[data-view=tree] h2{letter-spacing:3px;font-size:21px;margin:0 0 10px}
+.route-map{display:grid;grid-template-columns:28% 7% 28% 7% 30%;height:clamp(306px,31vw,424px);align-items:stretch}
+.branch,.wire{display:flex;flex-direction:column;justify-content:space-around}
+.node{position:relative;min-width:0;gap:10px;justify-content:flex-start;text-align:left;line-height:1.2;background:#202b49;border:1px solid #475677;box-shadow:0 3px #0a1027;border-radius:6px;padding:5px 8px;color:#f5f6ff;font-size:15px}
+.node:not(:disabled):hover,.node.here{background:#28395d;border-color:var(--trail)}
+.node.here{box-shadow:0 0 0 1px var(--trail),0 0 15px #84ceff24}
+.node small{font-size:12px;display:block;margin-top:4px;color:var(--trail);font-weight:600}
+.node em{margin-left:auto;font-size:12px;color:#87fadb;font-style:normal}
+.node.secret{background:#151b35;border-style:dashed;color:#cdbde6;cursor:default}
+.thumb{width:27%;height:clamp(31px,3vw,43px);background-size:cover;background-position:78% center;border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff26}
+.thumb.t1{filter:sepia(.5) saturate(2)}.thumb.t4{filter:hue-rotate(40deg)}.thumb.t6{filter:hue-rotate(-22deg) brightness(1.4)}.thumb.t8{filter:hue-rotate(55deg)}
+.seal{display:grid;place-items:center;background:#302747;color:#d397ff;font:bold 21px monospace}
+.spokes{position:relative;flex:1;display:flex;flex-direction:column}
+.spokes:before{content:"";position:absolute;top:50%;left:0;width:50%;border-top:2px solid #536387}
+.spokes i{display:block;position:relative}
+.spokes i:before{content:"";position:absolute;left:50%;width:50%;top:50%;border-top:2px solid var(--line)}
+.spokes i:first-child:after,.spokes i:last-child:after{content:"";position:absolute;left:50%;height:51%;border-left:2px solid #536387}
+.spokes i:first-child:after{top:50%}.spokes i:last-child:after{bottom:50%}
+.wire:nth-child(4) .spokes i:first-child:after,.wire:nth-child(4) .spokes i:last-child:after{height:101%}
+.panel .route-help{font-size:14px;margin:13px 0 0}.route-help strong{color:#ffce67}.route-help strong+strong{color:#63efda}
+#shade{touch-action:pan-y}
+@media(max-width:920px),(max-height:700px){#shade[data-view=tree] .panel{padding:10px 14px}.route-map{height:279px}.node{font-size:13px;padding:4px;gap:5px}.node small{font-size:11px;margin-top:2px}.panel .route-help{font-size:12px;margin:7px 0 0}.thumb{height:29px}.node em{font-size:10px}#shade[data-view=tree] h2{margin-bottom:4px;font-size:17px}}
+@media(max-width:675px){.node em,.node .thumb{display:none}.node{justify-content:center;text-align:center}.node.here{border-color:#72f5e8}.node small{font-size:10px}.route-map{height:264px}#shade[data-view=tree] .panel{padding:8px}.node{font-size:12px}}
+
+#guides{display:flex;gap:8px}
+#guides button,.aid{border:1px solid #495879;border-radius:6px;padding:7px 11px;background:#202a49;font-size:14px}
+#guides button:hover,.aid:hover{background:#304169}
+#guides button[aria-pressed=true],.aid[aria-pressed=true],.aid[aria-expanded=true]{background:#153c44;color:#7fffe1;border-color:#44bfa8}
+#guides canvas{width:17px}
+#guides #tip canvas{width:15px}
+#shade[data-view=finish] .panel{background:linear-gradient(150deg,#1d294d,#10162c);width:min(580px,97%)}
+#shade[data-view=finish] h2{margin-bottom:4px}
+.panel p.stats{font:700 15px/1.5 system-ui;color:#ffda8b;margin:4px 0 14px}
+.explore{background:#0e1730;border:1px solid #394d75;border-radius:7px;padding:14px 16px;margin:0 0 18px;text-align:left;line-height:1.65;color:#d5dff6}
+.explore b{color:#69efdb}.explore strong{color:#f7d47e}
+.explore .aids{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}#replaySigns{font-size:13px;color:#7fffe1}
+#clue{color:#ffe2a2;font-size:14px;line-height:1.65;border-top:1px solid #394d75;margin-top:10px;padding-top:9px}
+@media(max-width:1130px){.brand small{display:none}}
+@media(max-width:860px){#guides button{padding:5px 7px;font-size:13px}#guides canvas{display:none}header{gap:9px}}
+@media(max-width:670px){.brand{font-size:0;gap:0}#guides{gap:4px}header{gap:6px;padding:0 5px}header button{gap:3px}header button canvas{display:none}header nav canvas,.brand canvas{display:block}#mode canvas{display:none}}
+@media(max-width:460px){.brand,header>i{display:none}header{justify-content:space-between}header button,#guides button{font-size:12px}nav{gap:3px}nav button{width:27px}#guides button{padding:5px 4px}}
+@media(max-height:600px),(max-width:780px){.explore{font-size:13px;padding:7px 10px;margin-bottom:10px}.explore .aids{margin-top:5px}.aid{padding:4px 9px;font-size:13px}.panel p.stats{margin:1px 0 6px;font-size:13px}#clue{margin-top:5px;padding-top:5px;font-size:13px}}
+@media(max-width:570px){#shade{position:fixed;inset:0;z-index:5}.opts{gap:6px}.panel{max-width:96vw}}
+
+#music[aria-pressed=true]{border-color:#429caa;background:#133548}
+#music[aria-pressed=false]{opacity:.65;position:relative}
+#music[aria-pressed=false]:after{position:absolute;content:"";width:75%;height:2px;transform:rotate(-45deg);background:#fc8090}
+#shade[data-view=tree] .panel{width:min(1120px,99%);padding:15px 20px}
+.route-map,.route-head{display:grid;grid-template-columns:15% 4% 16% 4% 17% 4% 40%}
+.route-map{height:clamp(340px,30vw,420px)}
+.route-head{font-size:14px;color:#aabbdc;line-height:1.8;margin-bottom:4px}
+.route-head b:nth-child(2){grid-column:3}.route-head b:nth-child(3){grid-column:5}.route-head b:nth-child(4){grid-column:7}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair .node{border-left:3px solid var(--trail)}
+.pair .node:disabled{border-left-color:#566580}
+.pair .node:before{content:"";position:absolute;left:-7px;width:5px;height:1px;background:#536387}
+.route-map .node{font-size:14px;gap:6px;padding:5px}
+.route-map .node b,.route-map small{white-space:nowrap}
+.route-map .thumb{height:34px;width:24%}
+.route-map .node.secret{color:#9caace}
+.route-map .node.secret .thumb{filter:brightness(.55) grayscale(.7)}
+.route-map .node.secret small{color:#9da7c4}
+.route-map .node.here{border-color:#77f3e3}
+.wire:nth-child(6) .spokes i:before,.wire:nth-child(6) .spokes i:after{display:none}
+.wire:nth-child(6) .spokes:before{width:100%}
+#shade[data-view=tree] h2{margin-bottom:4px}
+@media(max-width:1100px),(max-height:650px){
+ .route-map .node{font-size:13px;gap:3px}.node em,.route-map .thumb{display:none}
+ .route-map .node{justify-content:center;text-align:center}
+ #shade[data-view=tree] .panel{padding:9px}.route-map{height:288px}
+ .route-head{font-size:12px}.node small{font-size:11px}
+}
+@media(max-width:710px),(max-height:540px){
+ #shade[data-view=tree]{position:fixed;inset:0}
+ #shade[data-view=tree] .panel{padding:8px}
+ .route-map{height:264px}.route-map .node{font-size:12px;padding:3px}
+ .node small{font-size:10px}.pair{gap:3px}
+}
+@media(max-width:510px){
+ .route-head,.route-map{grid-template-columns:1fr 1fr;gap:6px;height:auto}
+ .route-head{display:none}.wire{display:none}.branch{gap:5px}
+ .route-map .branch:nth-child(5),.last{grid-column:1/-1}
+ .route-map .branch:nth-child(5){display:grid;grid-template-columns:repeat(2,1fr)}
+ .branch:before{color:#96aada;font-size:12px}.branch:first-child:before{content:'第一关'}.branch:nth-child(3):before{content:'第二关'}
+ .branch:nth-child(5):before{content:'第三关';grid-column:1/-1}.last:before{content:'第四关 · 双分支'}
+ .pair .node:before{display:none}.route-map .node{padding:5px}
+ .brand{display:none}header{gap:4px}header nav{gap:2px}
+}
+@media(max-width:380px){header button,#guides button{font-size:11px}header nav button{width:23px}#guides button{padding:4px 2px}}
+</style>
+<link rel="stylesheet" href="online.css">
+<main id="app">
+<header><div class="brand"><canvas data-icon="logo"></canvas>裂隙遗迹<small>RIFT RAIDERS</small></div><i></i>
+<button id="online"><canvas data-icon="link"></canvas><span>远程联机</span></button><button id="mode"><canvas data-icon="user"></canvas><span>单人闯关</span><canvas data-icon="down"></canvas></button><div class="line"></div>
+<button id="levels"><canvas data-icon="grid"></canvas>关卡路线</button>
+<div id="guides">
+<button id="tip"><canvas data-icon="bulb"></canvas>提示</button>
+<button id="signs" aria-pressed="false"><canvas data-icon="post"></canvas><span>展示路牌</span></button>
+</div>
+<nav><div id="musicbox"><button id="music" aria-label="音乐音量" aria-expanded="false" aria-controls="mix"><canvas data-icon="music"></canvas></button>
+<div id="mix" hidden><label for="volume">背景音乐 <output id="loudness">80%</output></label>
+<div><button id="quieter" aria-label="减小音量">−</button><input id="volume" type="range" min="0" max="100" step="1" value="80"><button id="louder" aria-label="增大音量">+</button></div></div></div><button id="pause" title="暂停 (Esc)" aria-label="暂停"><canvas data-icon="pause"></canvas></button><button id="full" title="全屏" aria-label="全屏"><canvas data-icon="full"></canvas></button></nav></header>
+<section id="frame"><canvas id="game" width="1200" height="600" aria-label="裂隙遗迹横版闯关，向右移动到达终点，空格射击，Q 换枪" tabindex="0"></canvas>
+<div id="pad"><div><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="s">↓</button></div><div><button data-k="q">换</button><button data-k="w">↑</button><button data-k="space">射</button></div></div>
+<div id="linkState" role="status" hidden></div><div id="shade" hidden><section class="panel" role="dialog" aria-modal="true"><button aria-label="关闭" class="close">×</button><h2></h2><div id="body"></div></section></div></section>
+<footer><div id="hints"></div><span id="turn">横屏游玩体验更佳</span><i></i><span id="netStats" hidden title="当前传输方式和本机到房间服务的往返时间"></span><button id="guns"><canvas data-icon="gun"></canvas>武器图鉴</button><div class="line"></div><span id="record"><canvas data-icon="cup"></canvas><span></span></span></footer>
+</main><script src="art.js"></script><script src="layers.js"></script><script src="music.js"></script><script src="online.js"></script><script src="game.js"></script></html>
