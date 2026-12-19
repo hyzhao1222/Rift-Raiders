@@ -166,7 +166,7 @@ const GameTransport=(()=>{
     if(!opt.manual)alarm=setTimeout(startBackup,rtc?4800:0);
    },
    answer:text=>rtc.answer(text),
-   send:(m,urgent)=>chosen?.send(m,urgent)??false,
+   send:(m,urgent)=>!chosen?false:chosen===rtc?rtc.send(m,urgent):backup.send(m),
    close(notify){closed=true;clearTimeout(alarm);rtc?.close(notify&&chosen===rtc);backup?.close(notify&&chosen===backup)},
    get connected(){return !!chosen?.connected},
    get relayed(){return !!chosen&&chosen===backup}
