@@ -1,0 +1,42 @@
+#online{color:#72f1e6;font-weight:800;white-space:nowrap}
+#online:hover{color:#ffe49b}
+#online.live{color:#ffd573}
+#musicbox{position:relative}
+#mix{position:absolute;z-index:10;right:0;top:calc(100% + 10px);width:245px;background:#161f3b;border:1px solid #586c98;box-shadow:0 6px 20px #050717aa;border-radius:9px;padding:14px}
+#mix label,#mix div{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#mix label{font-size:14px;font-weight:bold;margin-bottom:10px}
+#mix button{width:32px;height:30px;font-size:19px}
+#mix input{accent-color:#60ebd7;width:136px;cursor:pointer}#loudness{color:#7af1dc}
+#linkState{position:absolute;left:50%;transform:translateX(-50%);top:30%;text-align:center;color:#fff1cb;padding:9px 16px;line-height:1.6;white-space:pre-line;background:#0d142fe8;border:1px solid #5e779f;border-radius:7px;pointer-events:none;font-weight:700}
+#shade[data-view=online] .panel{max-width:530px;background:linear-gradient(145deg,#1a2648,#10172f)}
+.roomTypes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.roomTypes button{flex-direction:column;gap:6px;padding:13px 4px;font-size:16px;background:#202e50;border:1px solid #455881;border-radius:8px}
+.roomTypes button[aria-pressed=true]{color:#85ffde;background:#133945;border-color:#53dccb;box-shadow:0 0 0 1px #53dccb}
+.roomTypes small{font-weight:500;color:#c1cde7;font-size:13px}
+#roomCreate{width:100%;margin:14px 0 18px}
+.invite{display:flex;gap:10px;align-items:center;border-top:1px solid #334362;padding-top:18px}
+.invite input,#shareText{min-width:0;flex:1;border:1px solid #586d95;border-radius:6px;background:#0a132b;color:#fff;padding:12px 9px;text-align:center;user-select:text;font:700 17px monospace;letter-spacing:3px;text-transform:uppercase}
+.invite input::placeholder{font:14px system-ui;letter-spacing:1px}
+#shareText{width:100%;display:block;text-transform:none;letter-spacing:0;margin-top:9px;font-size:13px}
+.roomCode{font:900 clamp(24px,4vw,38px) monospace;letter-spacing:6px;color:#ffda80;user-select:all;margin:10px 0}
+.panel p.netInfo{margin:12px 0 0;font-size:14px;color:#aebddb}
+#netError{color:#ffd282;line-height:1.7;font-size:14px;margin-top:8px}
+#roomStatus{color:#80efdc}
+#app.network #mode,#app.guest #guides,#app.guest #levels,#app.guest #guns,#app.guest footer>.line{display:none}
+@media(max-width:1150px){.brand small{display:none}header{gap:12px}}
+@media(max-width:970px){.brand{font-size:0;gap:0}#guides canvas{display:none}header{gap:9px}}
+@media(max-width:735px){#online canvas,.brand,header .line{display:none}header{gap:6px}header button canvas{display:none}header nav canvas{display:block}}
+@media(max-width:560px){header>i{display:none}header{justify-content:space-between}header button,#guides button{font-size:12px}#guides button{padding:4px}#online span{font-size:0}#online span:after{content:"联机";font-size:12px}#app.network #online span{font-size:12px}#app.network #online span:after{content:""}#mix{position:fixed;right:6px;top:auto;margin-top:6px}#linkState{font-size:12px;width:max-content;max-width:85%}}
+@media(max-height:560px),(max-width:550px){.roomTypes button{font-size:14px;padding:7px 2px}.roomTypes small{font-size:12px}#roomCreate{margin:9px 0}.invite{padding-top:9px}.invite input{padding:6px}.panel p.netInfo{margin-top:5px;font-size:12px}}
+@media(max-width:395px){#guides #tip{display:none}#guides #signs{padding:4px 2px}#mode span{font-size:11px}}
+
+#netStats{font-size:13px;white-space:nowrap;color:#83efda;font-variant-numeric:tabular-nums}
+#netStats[data-slow=true]{color:#ffd282}
+@media(max-width:1040px){#app.network #record,#app.network footer>.line{display:none}}
+@media(max-width:780px){#app.network #hints{display:none}#app.network #turn{display:block}#netStats{font-size:12px}}
+@media(max-width:430px){#app.network #turn{display:none}}
+
+#app.network footer{container-type:inline-size}
+@container (max-width:930px){#app.network #record,#app.network footer>.line{display:none}}
+@container (max-width:700px){#app.network #hints{display:none}#app.network #turn{display:block}}
+@container (max-width:400px){#app.network #turn{display:none}}
