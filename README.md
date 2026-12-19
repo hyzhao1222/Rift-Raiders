@@ -8,8 +8,10 @@ A pixel-art platform shooter with 21 maps, branching paths, local co-op and two-
 
 1. 两人使用新版 Chrome、Edge 或 Firefox 打开同一网址。房主在「关卡路线」选关，点「远程联机」，选择合作或对决并建房。
 2. 等待房间就绪，发送邀请链接或 8 位房间码。队友点击「加入房间」，房主看到「队友已加入」后开始游戏。
-3. 两台电脑各自用 A / D 移动、W 跳跃或二段跳、S 下落、空格射击、Q 换枪、Esc 暂停或继续。房主保持页面在前台。底部的 WebRTC 数值是两名玩家之间实测的往返时间。
+3. 两台电脑各自用 A / D 移动、W 跳跃或二段跳、S 下落、空格射击、Q 换枪、Esc 暂停或继续。房主保持页面在前台。底部显示 WebRTC 或中继，以及两名玩家之间实测的往返时间。
 4. 只有两名玩家可以加入同一局。退出、关闭或刷新房主页面会结束本局。存档和音量按浏览器及站点保存，原 TRAE 域名的存档不会自动迁移。
+
+默认房间码模式优先尝试 WebRTC，约 5 秒仍未连接时，两端也会尝试加密中继。使用中继时可继续用原房间码。只有手动模式需要另外交换回执。
 
 ### 自动配对失败时
 
@@ -25,11 +27,16 @@ GitHub Pages 提供全部静态资源。无需 Node 服务器、数据库、账�
 房主负责物理、伤害、掉落、积分和关卡切换。客机先模拟移动再校正。关键指令使用可靠通道，连续状态使用无序、零重传通道。双方会忽略比当前状态旧的数据。短暂断网会暂停游戏，自动模式尝试重新配对，手动模式若不能自行恢复需要重新交换邀请。无服务器存档和房间持久化。
 
 - link.js 实现配对、ICE、双数据通道和掉线处理。自动配对遵循 [PeerServer](https://peerjs.com/server/cloud) 的消息格式，默认中继采用 [PeerJS 1.5.5 公开配置](https://github.com/peers/peerjs/blob/v1.5.5/lib/util.ts)。浏览器还会尝试 Cloudflare 和 Google 的 STUN 服务。
+- transport.js 在自动房间中提供课堂演示用的备用连接。使用 Eclipse Projects、EMQX 和 HiveMQ 公共 MQTT 测试节点，双方选择同一条可用路径传送游戏数据。节点可见连接地址、主题及流量大小。只发布由 Web Crypto 加密的握手、游戏状态和操作，使用临时会话，不设置保留消息。房间码属于短期共享凭证，勿公开或用于保护敏感数据。公共测试服务没有可用性保证，面向长期运营时应配置自有服务。中继会降低快照频率，按键变化立即发送。
 - online.js 处理房间、输入、快照与预测。game.js、layers.js、art.js、music.js 分别负责玩法、关卡分层、绘制与配乐。
 
 ## 运行与验证
 
+main 分支的 public 和 server.js 供旧版 TRAE 使用。这里的静态版使用仓库根目录的 index.html，请勿用旧版 npm start 测试新版。
+
 在仓库根目录运行 `python -m http.server 8181 --bind 127.0.0.1`，打开 http://127.0.0.1:8181/ 。部署到 GitHub Pages 时选择发布分支的根目录。若使用 gh-pages 分支，更新 main 后也需要同步发布分支。
+
+运行 `node tests/rooms.cjs` 和 `node tests/relay.cjs` 可在 Node.js 22 复现模拟配对、延迟乱序、游戏操作和备用连接测试。
 
 安装 Playwright 并设置 CHROMIUM 为本机 Chromium 的可执行文件路径，可运行 `python tests/rtc.py`。脚本启动两个独立浏览器，自动配对测试使用本地模拟信令转发，手动配对测试交换真实邀请与回执。实际公网配对及 NAT 穿透需使用两个不同网络的设备验收。
 ## 本地操作与地图

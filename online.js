@@ -18,12 +18,12 @@ const net=(()=>{
  }
  function updateUI(){
   $('#netStats').hidden=!s;
-  if(s)$('#netStats').textContent='连接中…';
+  if(s)$('#netStats').textContent=s.link?.connected?(s.link.relayed?'中继':'WebRTC'):'连接中…';
   $('#app').classList.toggle('network',!!s);
   $('#app').classList.toggle('guest',guest());
   $('#online').classList.toggle('live',!!s);
   $('#online span').textContent=s?'P'+(s.seat+1)+' · 房间':'远程联机';
-  $('#online').title=s?'房间 '+s.code+' · '+names[s.mode]:'远程联机';
+  $('#online').title=s?(s.manual?'手动房间':'房间 '+s.code)+' · '+names[s.mode]:'远程联机';
   if(s){
    $('#hints').innerHTML='<span><kbd>A</kbd><kbd>D</kbd> 移动</span><span><kbd>W</kbd> 二段跳</span><span><kbd>S</kbd> 下落</span><span><kbd>空格</kbd> 射击</span><span><kbd>Q</kbd> 换枪</span>';
    $('#turn').textContent='P'+(s.seat+1)+' · '+names[s.mode];
@@ -39,7 +39,7 @@ const net=(()=>{
   if(s)return room();
   popup('远程联机','<div class="roomTypes"><button id="coopNet">双人合作<small>'+stages[lv][0]+' · 一起闯关</small></button><button id="duelNet">双人对决<small>竞技场 · 先得 5 分</small></button></div>'+
    '<button class="go" id="roomCreate">创建房间</button><form class="invite"><input id="roomInput" aria-label="邀请链接或房间码" maxlength="30000" autocomplete="off" spellcheck="false" placeholder="输入 8 位房间码或粘贴邀请"><button class="alt">加入房间</button></form>'+
-   '<p class="netInfo">每人使用 WASD、空格和 Q。仅与信任的队友交换邀请。<br>通过 PeerServer 配对，WebRTC 连接可能向队友显示网络地址。</p>'+
+   '<p class="netInfo">每人使用 WASD、空格和 Q。仅与信任的队友交换邀请。<br>优先 WebRTC，直连可能向队友显示网络地址。<br>自动模式可用公共 MQTT 测试服务转发加密游戏数据。</p>'+
    '<button id="manual" class="textLink">自动配对失败？创建手动邀请</button><div id="netError" role="alert"></div>','online');
   choose(choice);$('#roomInput').value=code;$('#netError').textContent=message;
   $('#coopNet').onclick=()=>choose('coop');$('#duelNet').onclick=()=>choose('duel');
@@ -55,16 +55,16 @@ const net=(()=>{
   };
  }
  function connect(host,manual,code=''){
-  if(!window.RTCPeerConnection){$('#netError').textContent='当前浏览器不支持 WebRTC，请使用新版 Chrome、Edge 或 Firefox。';return}
+  if(manual&&!window.RTCPeerConnection){$('#netError').textContent='当前浏览器不支持 WebRTC，请使用新版 Chrome、Edge 或 Firefox。';return}
   soundtrack.start();
   const r=s={seat:host?0:1,code:host?RiftLink.makeCode():code,manual,level:lv,mode:choice,n:0,last:0,seen:now(),paired:false,running:false,held:0,taps:Array(7).fill(0),read:Array(7).fill(0),lastSend:-999,epoch:0,frame:0,history:[],edges:0,processed:0,revision:0,confirmed:0,statsAt:-999,lastPing:-999,
     status:manual?'正在生成连接信息…':'正在联系配对服务…'};
   history.replaceState(null,'',location.pathname+location.search);
   reset(r.level,r.mode);room();
-  r.link=RiftLink.open({host,manual,code:r.code,signal:code,
+  r.link=GameTransport.open({host,manual,code:r.code,signal:code,
    onCode:value=>{if(s!==r)return;r.ticket=value;r.status=host?'发送邀请链接后，在下方粘贴队友的回执。':'请将回执发给房主，保持此页面打开。';room()},
    status:text=>{if(r===s){r.status=text;roomStatus()}},
-   onOpen:()=>{if(r!==s)return;r.seen=now();r.stalled=false;r.lastPing=-999;hello(r);pump(true)},
+   onOpen:()=>{if(r!==s)return;r.seen=now();r.stalled=false;r.lastPing=-999;$('#netStats').textContent=r.link.relayed?'中继':'WebRTC';hello(r);pump(true)},
    onData:m=>{if(s===r)receive(r,m)},
    onExit:()=>{if(s===r)leave('队友已退出房间。',false)},
    onDrop:()=>{if(r===s&&r.paired)stall(r)}
@@ -311,7 +311,7 @@ const net=(()=>{
    const v=t-m.at;
    if(m.at!==r.lastPing||!Number.isFinite(v)||v<0||v>12000)return;
    r.rtt=r.rtt==null?v:r.rtt*.65+v*.35;
-   $('#netStats').textContent='WebRTC · '+Math.round(r.rtt)+' ms';
+   $('#netStats').textContent=(r.link.relayed?'中继':'WebRTC')+' · '+Math.round(r.rtt)+' ms';
    $('#netStats').dataset.slow=String(r.rtt>120);return;
   }
   if(m.kind!=='frame'||!Number.isSafeInteger(m.n)||m.n<=r.last||!Array.isArray(m.data))return;
@@ -334,7 +334,7 @@ const net=(()=>{
   if(!r.link.connected)return;
   if(!r.paired){if(t-r.lastSend>800){hello(r);r.lastSend=t}return}
   if(t-r.lastPing>950){r.lastPing=t;r.link.send({kind:'ping',at:t})}
-  const period=!r.running?360:guest()?(r.held?45:95):phase==='menu'?100:28;
+  const period=!r.running?650:r.link.relayed?(phase==='menu'?360:guest()&&!r.held?260:95):guest()?(r.held?45:95):phase==='menu'?100:28;
   if(!urgent&&t-r.lastSend<period)return;
   const data=guest()?[r.held,r.taps,r.frame,r.revision]:snapshot();
   if(r.link.send({kind:'frame',n:++r.n,data},urgent))r.lastSend=t;

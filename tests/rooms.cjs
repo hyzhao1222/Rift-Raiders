@@ -1,7 +1,7 @@
 // Browser-independent protocol and game integration test. Simulates signaling
 // and delivery, not ICE, to exercise reordering and packet loss reproducibly.
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const source=['art','layers','music','link','online','game'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
+const source=['art','layers','music','link','transport','online','game'].map(f=>fs.readFileSync(__dirname+'/../'+f+'.js','utf8')).join('\n');
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const until=async f=>{for(let i=0;i<200;i++){if(f())return;await wait(20)}throw Error('Timeout '+f)};
 let peers=new Map(),sessions=new Map(),seq=0,frames=0;
@@ -21,13 +21,13 @@ class Channel{
 class RTC{
  constructor(){this.iceGatheringState='complete';this.id=++seq;this.channels=[];sessions.set(this.id,this)}
  createDataChannel(label){const c=new Channel(label);this.channels.push(c);return c}
- async createOffer(){return {type:'offer',sdp:'v=0\r\nm=application '+this.id}}
+ async createOffer(){return {type:'offer',sdp:'v=0\r\nm=application '+this.id+'\r\na=candidate:test'}}
  async createAnswer(){return {...await this.createOffer(),type:'answer'}}
  async setLocalDescription(m){this.localDescription=m}
  async setRemoteDescription(m){
   this.remoteDescription=m;
   if(m.type==='answer'){
-   const dest=sessions.get(+m.sdp.split(' ').at(-1));
+   const dest=sessions.get(+m.sdp.split(' ').at(-1).split('\r')[0]);
    for(const c of this.channels){
     const other=new Channel(c.label);dest.channels.push(other);dest.ondatachannel({channel:other});
     c.other=other;other.other=c;
@@ -41,7 +41,7 @@ function client(base){
  const g=new Proxy({},{get:()=>()=>{}});
  const el=()=>({dataset:{},classList:{toggle(){}},style:{},setAttribute(){},getContext(){return g},scrollIntoView(){},value:''});
  const els={},events={};
- const c=vm.createContext({console,location:new URL(base),history:{replaceState(){}},document:{querySelector:s=>els[s]??=el(),querySelectorAll:()=>[],createElement:el},Image:class{},addEventListener(k,fn){events[k]??=fn},requestAnimationFrame(){},setInterval,clearInterval,setTimeout,clearTimeout,performance,AbortSignal,WebSocket:Signal,RTCPeerConnection:RTC,window:{RTCPeerConnection:RTC},crypto,btoa,atob});
+ const c=vm.createContext({console,location:new URL(base),history:{replaceState(){}},document:{querySelector:s=>els[s]??=el(),querySelectorAll:()=>[],createElement:el},Image:class{},addEventListener(k,fn){events[k]??=fn},requestAnimationFrame(){},setInterval,clearInterval,setTimeout,clearTimeout,performance,TextEncoder,TextDecoder,AbortSignal,WebSocket:Signal,RTCPeerConnection:RTC,window:{RTCPeerConnection:RTC},crypto,btoa,atob});
  vm.runInContext(source+'\nmuted=true;draw=()=>{};',c);
  const ev=(k,down=true)=>events[down?'keydown':'keyup']({code:k,key:k,preventDefault(){},target:{closest(){}}});
  return {run:s=>vm.runInContext(s,c),ev,els}
